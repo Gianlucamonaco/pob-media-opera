@@ -1034,8 +1034,8 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
         scanMinY: knob2 || harmonies.loudness,
         scanMaxY: knob2 || bassDrum.loudness,
         rectRotationX: texture.loudness,
-        narrowFactor: bass.loudness || knob3,
-        slopeFactor: keys.pitch || keys.centroid || knob4,
+        narrowFactor: knob3 || drums.centroid,
+        slopeFactor: knob4 || bass.loudness || keys.centroid,
         distortionFactor: knob5,
       }
 
@@ -1043,7 +1043,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       const BASE_FREQ = time * 0.001
       const VISIBILITY_RANGE_X = { min: -2000, max: 2000 };
       const VISIBILITY_RANGE_Z = { min: -2000, max: 500 };
-      const SLOPE_FACTOR = { top: 50, bottom: -150 }; // slope Y of the top and bottom layer
+      const SLOPE_FACTOR = { top: 150, bottom: -250 }; // slope Y of the top and bottom layer
       const GRID_OFFSET_Z = 2000;
 
       if (!ended) {
@@ -1323,7 +1323,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
           rect.scale.x = lerp(rect.scale.x, targetScale, Easing.CIRC_IN(_state.targetProgress));
         }
 
-        if (drums.onOff) {
+        if (bassDrum.onOff) {
           if (_state.targetCells.x.includes(rect.grid?.x) && _state.targetCells.z.includes(rect.grid?.z)) {
             rect.scale.y = SCALE_FACTOR;
             rect.scale.x = SCALE_FACTOR;
@@ -1351,8 +1351,8 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       }
 
       _camera = {
-        speedAngleX: 0.1,
-        speedZoom: 0.5,
+        speedAngleX: 0.05,
+        speedZoom: 3,
       }
 
       const elements = { grid: engine.elements.get(elementIds.GRID) };
@@ -1360,7 +1360,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       elements.grid?.data.forEach((rect, i) => {
         rect.params = {
           rotationPeriod: i * 0.0005,
-          rotationSpeed: 0.25,
+          rotationSpeed: 0.1,
         }
       })
 
@@ -1399,8 +1399,9 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
         indexFactor3: keys.pitch,
         boxFactorX: bassDrum.loudness || knob4,
         boxFactorY: drums.loudness || knob5,
-        boxFactorZ: bass.loudness || knob6,
-        cameraRotationFactor: bass.loudness,
+        boxFactorZ: keys.loudness || knob6,
+        cameraRotationFactor: keys.loudness,
+        cameraZoomFactor: keys.flatness,
       }
 
       // Constants
@@ -1413,15 +1414,15 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       // Computed audio values + MIDI
       const scaleFactors = [_input.scaleFactor1, _input.scaleFactor2, _input.scaleFactor3, _input.scaleFactor4, _input.scaleFactor5];
       const indexFactors = [_input.indexFactor1, _input.indexFactor2, _input.indexFactor3, _input.indexFactor4, _input.indexFactor5];
-      const boxFactorX = mapQuantize(_input.boxFactorX, 0.2, 0.8, BOX_RANGE_X.min, BOX_RANGE_X.max);
-      const boxFactorY = mapQuantize(_input.boxFactorY, 0.2, 0.8, BOX_RANGE_Y.min, BOX_RANGE_Y.max);
-      const boxFactorZ = mapQuantize(_input.boxFactorZ, 0.2, 0.8, BOX_RANGE_Z.min, BOX_RANGE_Z.max);
+      const boxFactorX = mapQuantize(Math.random(), 0.1, 1, BOX_RANGE_X.min, BOX_RANGE_X.max);
+      const boxFactorY = mapQuantize(Math.random(), 0.1, 1, BOX_RANGE_Y.min, BOX_RANGE_Y.max);
+      const boxFactorZ = mapQuantize(Math.random(), 0.1, 1, BOX_RANGE_Z.min, BOX_RANGE_Z.max);
 
       // --- 2. GLOBAL & CAMERA SECTION ---
       const cameraPos = engine.getCameraPosition();
       const { azimuth, polar } = engine.getCameraAngles();
-      const cameraAngleX = azimuth + (_camera.speedAngleX || 0);
-      const cameraZoom = (_camera.speedZoom || 0) * beatCycle(time, { beats: 48 })
+      const cameraAngleX = azimuth + (_camera.speedAngleX || 0) + Easing.SINE_IN(_input.cameraRotationFactor) * 0.175;
+      const cameraZoom = (_camera.speedZoom || 0) * _input.cameraZoomFactor * beatCycle(time, { beats: 36 })
 
       engine.cameraRotate(cameraAngleX, polar);
       engine.cameraZoom(cameraZoom);

@@ -110,6 +110,31 @@ export const scene2DConfig: Partial<Record<Scenes, Scene2DConfig>> = {
     ]
   },
 
+  // Reduced version
+  [Scenes.ESGIBTBROT]: {
+    elements: [
+      {
+        id: elementIds.TEXT,
+        shape: Shape2DType.TEXT,
+        layout: {
+          type: Layout2DType.GRID,
+          dimensions: { x: 1, y: 1 },
+          origin: { x: 0.1, y: 0.334 }, // 0.081 touches baseline
+          spacing: { x: 0.1, y: 0.1472 },
+        },
+        style: {
+          color: Palette.RED,
+          fontSize: { y: 0.066 },
+          fontFamily: Fonts.SERIF,
+          originMode: OriginModes.CORNER,
+          textAlign: TextAligns.LEFT,
+          revealFade: true,
+        },
+        content: strings[Scenes.ESGIBTBROT]
+      }
+    ]
+  },
+
   [Scenes.FUNCTIII]: {
     elements: [
       {
@@ -144,6 +169,31 @@ export const scene2DConfig: Partial<Record<Scenes, Scene2DConfig>> = {
     ]
   },
 
+  // Reduced version
+  [Scenes.GHOSTSSS]: {
+    elements: [
+      {
+        id: elementIds.TEXT,
+        shape: Shape2DType.TEXT,
+        layout: {
+          type: Layout2DType.GRID,
+          dimensions: { x: 1, y: 1 },
+          origin: { x: 0.1, y: 0.334 }, // 0.081 touches baseline
+          spacing: { x: 0.1, y: 0.1472 },
+        },
+        style: {
+          color: Palette.RED,
+          fontSize: { y: 0.066 },
+          fontFamily: Fonts.SERIF,
+          originMode: OriginModes.CORNER,
+          textAlign: TextAligns.LEFT,
+          revealFade: true,
+        },
+        content: strings[Scenes.GHOSTSSS]
+      }
+    ]
+  },
+
   [Scenes.LIKE_NOTHING]: {
     elements: [
       {
@@ -158,6 +208,25 @@ export const scene2DConfig: Partial<Record<Scenes, Scene2DConfig>> = {
           color: Palette.RED,
         },
       },
+      { // Reduced version
+        id: elementIds.TEXT,
+        shape: Shape2DType.TEXT,
+        layout: {
+          type: Layout2DType.GRID,
+          dimensions: { x: 1, y: 1 },
+          origin: { x: 0.1, y: 0.334 }, // 0.081 touches baseline
+          spacing: { x: 0.1, y: 0.1472 },
+        },
+        style: {
+          color: Palette.RED,
+          fontSize: { y: 0.066 },
+          fontFamily: Fonts.SERIF,
+          originMode: OriginModes.CORNER,
+          textAlign: TextAligns.LEFT,
+          revealFade: true,
+        },
+        content: strings[Scenes.LIKE_NOTHING]
+      }
     ]
   },
 

@@ -206,7 +206,7 @@ export const scene3DConfig: Partial<Record<Scenes, SceneConfig>> = {
 
   [Scenes.FUNCTIII]: {
     smoothFactor: 0.25,
-    fov: 55,
+    fov: 45,
     camera: { x: 0, y: 0, z: 500 },
     elements: [
       {
@@ -227,7 +227,7 @@ export const scene3DConfig: Partial<Record<Scenes, SceneConfig>> = {
           speed: { x: 0, y: 0, z: 4 }
         },
         motion: {
-          position: { x: 0, y: 0, z: 10 }
+          position: { x: 0, y: 0, z: 12 }
         }
       }
     ]

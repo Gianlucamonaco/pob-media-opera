@@ -298,6 +298,99 @@ export const scene2DScripts: Partial<Record<Scenes, Scene2DScript>> = {
     }
   },
 
+  [Scenes.ESGIBTBROT]: {
+    init: (engine) => {
+      _state = {
+        progress: 0,
+        fadeProgress: 0,
+        isFadingText: false,
+        textPosition: { x: 0, y: 0 },
+      };
+
+      const elements = { text: engine.elements.get(elementIds.TEXT) };
+
+      elements.text?.data.forEach((item) => {
+        item.params = {};
+      })
+    },
+    update: (engine, time) => {
+      // --- 1. DATA & INPUT ---
+      const { repeatEvery, currentBar } = engine.audioManager;
+
+      const elements = {
+        text: engine.elements.get(elementIds.TEXT),
+      };
+
+      if (!elements.text) return;
+
+      // Audio channels
+
+      // Constants
+      const INTRO_BARS = 8;
+      const BEATS_PER_BAR = 4;
+      const BASE_PROGRESS = 25;
+
+      const lineBeats = BEATS_PER_BAR * 0.25;
+      const isIntro = currentBar() < INTRO_BARS;
+
+      // Computed audio values + MIDI
+
+      // --- 2. SHAPE TRANSFORMATIONS ---
+
+      // --- 3. MUSICAL EVENTS & TRIGGERS ---
+      repeatEvery({ beats: lineBeats, offset: 1 }, () => {
+        if (!elements.text || isIntro) return;
+
+        const { config } = elements.text;
+        if (config.content && _state.progress >= config.content.length) return;
+
+        elements.text.data.forEach((item, i) => {
+
+          // Reset fade progress
+          _state.isFadingText = true;
+          _state.fadeProgress = 0;
+          _state.textPosition = {
+            x: random(0.3, 0.55),
+            y: (config.layout.spacing?.y || 0.1), // always centered vertically
+          },
+
+          // Set current cell visible (progressive row + random col)
+          item.visibility = true;
+
+          // Change text every beat
+          if (config.content) {
+            item.contentOverride = config.content[_state.progress % config.content.length]; // Middle row becomes dashes
+          }
+        })
+
+        _state.progress++;
+      })
+
+      // TEST: Update progress manually
+      if (_state.isFadingText) {
+        const duration = BASE_PROGRESS * (elements.text.data[0]?.contentOverride?.split(' ').length || 4);
+
+        // Stop progress once the fade is complete
+        if (_state.fadeProgress >= duration) {
+          _state.isFadingText = false
+        }
+
+        // Update progress
+        elements.text.data.forEach((item) => {
+          item.params.progress = _state.fadeProgress / duration;
+          item.params.position = _state.textPosition;
+          item.params.width = elements.text?.width;
+          item.params.height = elements.text?.height;
+        })
+
+        _state.fadeProgress++;
+      }
+    },
+    dispose: () => {
+      _state = {};
+    }
+  },
+
   [Scenes.FUNCTIII]: {
     init: (engine) => {
 
@@ -371,23 +464,146 @@ export const scene2DScripts: Partial<Record<Scenes, Scene2DScript>> = {
     }
   },
 
+  [Scenes.GHOSTSSS]: {
+    init: (engine) => {
+      _state = {
+        progress: 0,
+        fadeProgress: 0,
+        isFadingText: false,
+        textPosition: { x: 0, y: 0 },
+      };
+
+      const elements = { text: engine.elements.get(elementIds.TEXT) };
+
+      elements.text?.data.forEach((item) => {
+        item.params = {};
+      })
+    },
+    update: (engine, time) => {
+      // --- 1. DATA & INPUT ---
+      const { repeatEvery, currentBar } = engine.audioManager;
+
+      const elements = {
+        text: engine.elements.get(elementIds.TEXT),
+      };
+
+      if (!elements.text) return;
+
+      // Audio channels
+
+      // Constants
+      const INTRO_BARS = 6;
+      const BEATS_PER_BAR = 4;
+      const BASE_PROGRESS = 25;
+
+      const lineBeats = BEATS_PER_BAR * 4;
+      const isIntro = currentBar() < INTRO_BARS;
+
+      // Computed audio values + MIDI
+
+      // --- 2. SHAPE TRANSFORMATIONS ---
+
+      // --- 3. MUSICAL EVENTS & TRIGGERS ---
+      repeatEvery({ beats: lineBeats, offset: 1 }, () => {
+        if (!elements.text || isIntro) return;
+
+        const { config } = elements.text;
+        if (config.content && _state.progress >= config.content.length) return;
+
+        elements.text.data.forEach((item, i) => {
+
+          // Reset fade progress
+          _state.isFadingText = true;
+          _state.fadeProgress = 0;
+          _state.textPosition = {
+            x: random(0, 0.33),
+            y: (config.layout.spacing?.y || 0.1), // always centered vertically
+          },
+
+          // Set current cell visible (progressive row + random col)
+          item.visibility = true;
+
+          // Change text every beat
+          if (config.content) {
+            item.contentOverride = config.content[_state.progress % config.content.length]; // Middle row becomes dashes
+          }
+        })
+
+        _state.progress++;
+      })
+
+      // Clears current text before 
+      repeatEvery({ beats: BEATS_PER_BAR, offset: 1 }, () => {
+        if (!elements.text) return;
+
+        // clear only on bar 3 / 4 (so there is time to read)
+        if (currentBar() % 4 == 3) {
+          
+          const { config } = elements.text;
+          if (config.content && _state.progress >= config.content.length) return;
+          
+          elements.text.data.forEach((item, i) => {            
+            item.visibility = false;
+          })
+        }
+      })
+
+      // TEST: Update progress manually
+      if (_state.isFadingText) {
+        const duration = BASE_PROGRESS * (elements.text.data[0]?.contentOverride?.split(' ').length || 4);
+
+        // Stop progress once the fade is complete
+        if (_state.fadeProgress >= duration) {
+          _state.isFadingText = false
+        }
+
+        // Update progress
+        elements.text.data.forEach((item) => {
+          item.params.progress = _state.fadeProgress / duration;
+          item.params.position = _state.textPosition;
+          item.params.width = elements.text?.width;
+          item.params.height = elements.text?.height;
+        })
+
+        _state.fadeProgress++;
+      }
+    },
+    dispose: () => {
+      _state = {};
+    }
+  },
+
   [Scenes.LIKE_NOTHING]: {
     init: (engine) => {
+      const elements = { text: engine.elements.get(elementIds.TEXT) };
+
       _state = {
         boundsConnections: [
           [0, 1], [0, 2], [1, 3], [2, 3],
           [4, 5], [4, 6], [5, 7], [6, 7],
           [0, 4], [1, 5], [2, 6], [3, 7],
         ],
+        progress: 0,
+        fadeProgress: 0,
+        isFadingText: false,
+        textPosition: { x: 0, y: 0 },
       }
+
+      elements.text?.data.forEach((item) => {
+        item.params = {};
+      })
     },
     update: (engine, time) => {
       // --- 1. DATA & INPUT ---
       const { getScreenSet } = useSceneBridge();
+      const { repeatEvery, currentBar } = engine.audioManager;
 
       const elements = {
         connections: engine.elements.get(elementIds.CONNECTIONS),
+        text: engine.elements.get(elementIds.TEXT),
       };
+
+      if (!elements.text) return;
 
       const points = {
         bounds: getScreenSet(elementIds.SET_CONNECTIONS),
@@ -403,6 +619,13 @@ export const scene2DScripts: Partial<Record<Scenes, Scene2DScript>> = {
       const BOUNDS_COUNT = 5;
       const POINTS_PER_BOUNDS = 8;
       const VERTICES_COUNT = 12;
+
+      const INTRO_BARS = 0;
+      const BEATS_PER_BAR = 4;
+      const BASE_PROGRESS = 25;
+
+      const lineBeats = BEATS_PER_BAR * 2;
+      const isIntro = currentBar() < INTRO_BARS;
 
       // Computed audio values + MIDI
 
@@ -435,6 +658,69 @@ export const scene2DScripts: Partial<Record<Scenes, Scene2DScript>> = {
       }
 
       // --- 3. MUSICAL EVENTS & TRIGGERS ---
+      repeatEvery({ beats: lineBeats, offset: 1 }, () => {
+        if (!elements.text || isIntro) return;
+
+        const { config } = elements.text;
+        if (config.content && _state.progress >= config.content.length) return;
+
+        elements.text.data.forEach((item, i) => {
+
+          // Reset fade progress
+          _state.isFadingText = true;
+          _state.fadeProgress = 0;
+          _state.textPosition = {
+            x: random(0, 0.5),
+            y: (config.layout.spacing?.y || 0.1), // always centered vertically
+          },
+
+          // Set current cell visible (progressive row + random col)
+          item.visibility = true;
+
+          // Change text every beat
+          if (config.content) {
+            item.contentOverride = config.content[_state.progress % config.content.length]; // Middle row becomes dashes
+          }
+        })
+
+        _state.progress++;
+      })
+
+      // Clears current text before 
+      repeatEvery({ beats: BEATS_PER_BAR, offset: 1 }, () => {
+        if (!elements.text) return;
+
+        // clear only on bar 3 / 4 (so there is time to read)
+        if (currentBar() % 3 == 2) {
+          
+          const { config } = elements.text;
+          if (config.content && _state.progress >= config.content.length) return;
+          
+          elements.text.data.forEach((item, i) => {            
+            item.visibility = false;
+          })
+        }
+      })
+
+      // TEST: Update progress manually
+      if (_state.isFadingText) {
+        const duration = BASE_PROGRESS * (elements.text.data[0]?.contentOverride?.split(' ').length || 4);
+
+        // Stop progress once the fade is complete
+        if (_state.fadeProgress >= duration) {
+          _state.isFadingText = false
+        }
+
+        // Update progress
+        elements.text.data.forEach((item) => {
+          item.params.progress = _state.fadeProgress / duration;
+          item.params.position = _state.textPosition;
+          item.params.width = elements.text?.width;
+          item.params.height = elements.text?.height;
+        })
+
+        _state.fadeProgress++;
+      }
     },
     dispose: () => {
       _state = {}
