@@ -94,8 +94,10 @@ export class Scene2D {
     this.clearAllLogic();
 
     // Get new scene params
-    const scene = sceneList[index];
+    const scene = index == -1 ? { title: Scenes.STOP, act: 1, trackIndex: 99 } : sceneList[index];
     const params = scene2DConfig[scene?.title as Scenes];
+
+
     if (!scene || !params) return;
 
     // Detect Matrix Mode from Config

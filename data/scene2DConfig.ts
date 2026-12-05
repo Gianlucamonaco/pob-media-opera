@@ -397,6 +397,28 @@ export const scene2DConfig: Partial<Record<Scenes, Scene2DConfig>> = {
     ]
   },
 
+  [Scenes.STOP]: {
+    elements: [
+      {
+        id: elementIds.TEXT,
+        shape: Shape2DType.TEXT,
+        layout: {
+          type: Layout2DType.GRID,
+          dimensions: { x: 1, y: 1 },
+          origin: { x: 0.5, y: 0.5 }, // 0.081 touches baseline
+          spacing: { x: 0.1, y: 0.1472 },
+        },
+        style: {
+          color: Palette.WHITE,
+          fontSize: { y: 0.066 },
+          fontFamily: Fonts.SERIF,
+          originMode: OriginModes.CENTER,
+          textAlign: TextAligns.CENTER,
+        },
+        content: ['the end']
+      }
+    ]
+  },
   [Scenes.STRANGE_ATTRACTOR]: {
     elements: [
       {

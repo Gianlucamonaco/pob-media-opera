@@ -82,8 +82,10 @@ export class Scene3D {
     this.clearAllLogic();
 
     // Get new scene params
-    const scene = sceneList[index];
+    const scene = index == -1 ? { title: Scenes.STOP, act: 1, trackIndex: 99 } : sceneList[index];
     const params = scene3DConfig[scene?.title as Scenes];
+
+
     if (!scene || !params) return;
 
     // Static Setup from data/scene3DConfig
@@ -162,7 +164,7 @@ export class Scene3D {
   }
 
   private clearAllLogic () {
-    this.setBackground(Palette.DARK_RED);
+    this.setBackground(Palette.BLACK);
 
     this.activeIntervals.forEach(clearInterval);
     this.activeIntervals = [];

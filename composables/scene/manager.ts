@@ -2,6 +2,7 @@ import { useScene2D, useScene3D, setSceneMeta, setSceneState, useSceneState } fr
 import { sceneList } from "~/data/sceneList";
 import { useSceneBridge } from "./bridge";
 import { sceneChannelsReduced } from "~/data/sceneChannels";
+import { Scenes } from "~/data/constants";
 
 export const useSceneManager = () => {
   const scene2D = useScene2D();
@@ -55,8 +56,8 @@ export const useSceneManager = () => {
 
   /** Init 2D and 3D scenes */
   const initScene = (index: number) => {
-    const { title, act } = sceneList[index] ?? {};
-    const channels = sceneChannelsReduced[title!] ?? [];
+    const { title, act } = index == -1 ? { title: Scenes.STOP, act: 1 } : sceneList[index] ?? {};
+    const channels = sceneChannelsReduced[title!] ?? [];    
     if (!title || !act) return;
 
     bridge.clearAllScreenPositions();

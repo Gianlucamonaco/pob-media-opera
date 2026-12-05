@@ -572,6 +572,13 @@ export const scene3DConfig: Partial<Record<Scenes, SceneConfig>> = {
     ],
   },
 
+  [Scenes.STOP]: {
+    background: Palette.DARK,
+    smoothFactor: 0.1,
+    camera: { x: 0, y: 0, z: 500 },
+    elements: []
+  },
+
   [Scenes.STRANGE_ATTRACTOR]: {
     background: Palette.DARK,
     smoothFactor: 0.05,

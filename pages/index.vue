@@ -11,7 +11,7 @@ if (master) {
   watch(() => master.scene, (scene) => {
     if (scene) {
       if (scene == Scenes.STOP) {
-        resetScene();
+        initScene(-1);
         reset();
       }
       else {
