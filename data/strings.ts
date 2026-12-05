@@ -6,55 +6,25 @@ import { Scenes } from "./constants";
  */
 export const strings: Partial<Record<Scenes, string[]>> = {
 
-  // Reduced: Scene 2
+  // Reduced: Scene 4
   [Scenes.ESGIBTBROT]: [
-    'Atoms', ' ', 'on', 'a', 'small', 'small', 'small', 'scale', ' ', ' ', ' ', ' ', 
-    'behave', 'like', 'nothing', ' ', 'on', 'a', 'large', 'large', 'large', 'scale,', ' ', ' ', ' ', ' ', ' ', ' ',
-    'for', 'they', 'satisfy', ' ', ' ', ' ', 'the', 'laws', ' ', ' ','of', 'quantum', 'mechanics.', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
-    'So,', ' ', ' ', 'as', 'we', 'go', 'down', 'down', 'down', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', 
-    'and', 'fiddle', 'around', 'with', 'the', 'atoms', 'down', 'there,', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
-    'we', 'are', 'working', ' ', ' ', 'with', ' ', 'different', 'different', 'different', 'laws,', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
-    'and', 'we', 'can', 'expect', ' ', ' ', 'to', 'do', 'different', 'different', 'different', 'different', 'different', 'different', 'different', 'different', 'things.',
+    'Atoms', 'on a small scale', ' ', 
+    'behave', 'like nothing', 'on a large scale,', ' ', ' ', ' ', 
+    'they satisfy', 'the laws', 'of quantum mechanics.', ' ', ' ', ' ',
+    'So,', ' ', 'as we go down', ' ',
+    'and fiddle around', 'with the atoms', 'down there,', ' ', 
+    'we are working', 'with different laws,', ' ', ' ',  
+    'and we can expect', 'to do', 'different things ...',
     ' ',
   ],
 
   // Reduced: Scene 1
   [Scenes.GHOSTSSS]: [
     'Deep in the sea,',
-    'all molecules repeat the patterns', 'of one another',
-    'till complex new ones', 'are formed.',
-    'They make others', 'like themselves ...',
-    ' ',
+    'all molecules', 'repeat the patterns', 'of one another',
+    'till new ones are formed.',
+    'They make', 'others like themselves ...',
     'and a new dance starts.',
-    ' ',
-  ],
-
-  // Reduced: Scene 5
-  [Scenes.FUNCTIII]: [
-    'The real work of the discoverer',
-    ' ',
-    ' ',
-    'consists in choosing between combinations',
-    ' ',
-    ' ',
-    'eliminating those that are useless.',
-    ' ',
-  ],
-
-  // Reduced: Scene 6
-  [Scenes.LIKE_NOTHING]: [
-    'I see it',
-    'but I don\'t believe it ...',
-    'What is history',
-    'other than the way',
-    'the human mind',
-    'perceives events',
-    'that are obscured',
-    'connects things that', '... perhaps ...', 'belong together',
-    'replaces the incomprehensible',
-    'with something comprehensible',
-    'finds intention',
-    'where there was none ...',
     ' ',
   ],
 

@@ -26,11 +26,8 @@ const sceneBindings: Partial<Record<Scenes, (
 )[]>> = {
   [Scenes.ASFAY]: [
     { key: KnobTypes.K1, text: 'Visibility chance' },
-    { key: KnobTypes.K2, text: 'Rotation factor 1' },
-    { key: KnobTypes.K3, text: 'Rotation factor 2' },
-    { key: KnobTypes.K4, text: 'Rotation factor 3' },
-    { key: KnobTypes.K5, text: 'Text visibility chance' },
-    { key: KnobTypes.K6, text: 'Text visibility factor' },
+    { key: KnobTypes.K2, text: 'Text visibility chance' },
+    { key: KnobTypes.K3, text: 'Text visibility factor' },
     { key: PadTypes.P1,  text: 'Camera trigger distance' },
     { key: PadTypes.P2,  text: 'Camera trigger angle' },
     { key: PadTypes.P3,  text: 'Visibility trigger' },
@@ -83,11 +80,8 @@ const sceneBindings: Partial<Record<Scenes, (
     { key: KnobTypes.K6, text: 'Scan chance' },
   ],
   [Scenes.GHOSTSSS]: [
-    { key: KnobTypes.K1, text: 'Distortion center' },
-    { key: KnobTypes.K2, text: 'Distortion depth' },
-    { key: KnobTypes.K3, text: 'Grid distortion 1'},
-    { key: KnobTypes.K4, text: 'Grid distortion 2'},
-    { key: KnobTypes.K5, text: 'Trigger count' },
+    { key: KnobTypes.K1, text: 'Trigger count' },
+    { key: KnobTypes.K2, text: 'Reduced scale size' },
     { key: PadTypes.P1,  text: 'Camera trigger angle' },
   ],
   [Scenes.LIKE_NOTHING]: [

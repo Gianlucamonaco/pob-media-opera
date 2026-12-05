@@ -2,7 +2,7 @@
 import { ChannelNames, InstrumentParams, MidiParams } from '~/data/constants';
 
 const skipMidiChannels = true;
-const skipAudioChannels = [ ChannelNames.BRASS, ChannelNames.WOODWINDS, ChannelNames.DRUMS_MIDI, ChannelNames.KEYS, ChannelNames.KEYS_MIDI ];
+const skipAudioChannels = [ ChannelNames.BRASS, ChannelNames.WOODWINDS, ChannelNames.DRUMS_MIDI, ChannelNames.LIVE_FX, ChannelNames.BASS, ChannelNames.KEYS_MIDI ];
 
 const { $wsAudio } = useNuxtApp() as any;
 const audioChannels = ref([] as any[]);

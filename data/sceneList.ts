@@ -42,11 +42,9 @@ export const sceneList = [
 
 const reducedList = [
   Scenes.GHOSTSSS,
-  Scenes.ESGIBTBROT,
-  Scenes.DATASET,
   Scenes.ASFAY,
-  Scenes.FUNCTIII,
-  Scenes.LIKE_NOTHING,
+  Scenes.DATASET,
+  Scenes.ESGIBTBROT,
 ]
 
 export const sceneListReduced: SceneMeta[] = sceneList.filter(({title}) => reducedList.includes(title))

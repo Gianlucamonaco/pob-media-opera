@@ -326,11 +326,11 @@ export const scene2DScripts: Partial<Record<Scenes, Scene2DScript>> = {
       // Audio channels
 
       // Constants
-      const INTRO_BARS = 8;
+      const INTRO_BARS = 88;
       const BEATS_PER_BAR = 4;
       const BASE_PROGRESS = 25;
 
-      const lineBeats = BEATS_PER_BAR * 0.25;
+      const lineBeats = BEATS_PER_BAR * 1;
       const isIntro = currentBar() < INTRO_BARS;
 
       // Computed audio values + MIDI
@@ -350,7 +350,7 @@ export const scene2DScripts: Partial<Record<Scenes, Scene2DScript>> = {
           _state.isFadingText = true;
           _state.fadeProgress = 0;
           _state.textPosition = {
-            x: random(0.3, 0.55),
+            x: random(0.1, 0.4),
             y: (config.layout.spacing?.y || 0.1), // always centered vertically
           },
 
@@ -492,7 +492,7 @@ export const scene2DScripts: Partial<Record<Scenes, Scene2DScript>> = {
       // Audio channels
 
       // Constants
-      const INTRO_BARS = 6;
+      const INTRO_BARS = 60;
       const BEATS_PER_BAR = 4;
       const BASE_PROGRESS = 25;
 

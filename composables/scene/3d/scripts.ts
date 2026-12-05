@@ -67,38 +67,56 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       // Audio channels
       const drums = smoothedAudio[ChannelNames.PB_CH_1_DRUMS]!;
       const harmonies = smoothedAudio[ChannelNames.PB_CH_3_HARMONIES]!;
-      const bass = smoothedAudio[ChannelNames.BASS]!;
-      const keys = smoothedAudio[ChannelNames.KEYS_CLEM]!;
+      const texture = smoothedAudio[ChannelNames.PB_CH_4_TEXTURE]!;
+      const overhead = smoothedAudio[ChannelNames.OH]!;
+      const keys = smoothedAudio[ChannelNames.KEYS]!;
+      const keysClem = smoothedAudio[ChannelNames.KEYS_CLEM]!;
 
       _input = {
-        rectVisibilityChance: knob1 || drums.loudness || harmonies.loudness,
-        rectRotationIntensity1: bass.pitch || knob2,
-        rectRotationIntensity2: keys.pitch || knob3,
-        rectRotationIntensity3: bass.pitch || knob4,
+        rectVisibilityChance: keys.loudness || knob1,
+        rectVisibilityLeft: harmonies.pitch,
+        rectVisibilityRight: texture.pitch,
+        rectVisibilityOutro: drums.loudness,
+        rectRotationIntensity: keysClem.loudness,
+        rectRotationIntensity1: harmonies.pitch,
+        rectRotationIntensity2: texture.pitch,
+        rectRotationIntensity3: overhead.pitch,
         rectRotationIntensity4: keys.pitch,
-        textVisibilityChance: bass.loudness || knob5,
-        textVisibilityFactor: knob6,
+        textVisibilityChance: knob2 || keysClem.loudness,
+        textVisibilityFactor: knob3,
         cameraTriggerDistance: pad1,
         cameraTriggerAngle: pad2,
-        visibilityTrigger: drums.onOff || harmonies.onOff || pad3,
+        visibilityTrigger: keys.onOff || pad3,
+        visibilityTriggerOutro: drums.onOff,
+        visibilityTriggerLeft: harmonies.onOff,
+        visibilityTriggerRight: texture.onOff,
       }
 
       // Constants
       const HARMONIES_RANGE = { min: 0.025, max: 0.75 };
-      const ROT_RANGE = { min: 0, max: 0.25 }
+      const ROT_RANGE = { min: -0.15, max: 0.15 }
       const MAX_DISTANCE = 750;
       const DISTANCE_INCREMENT = 25;
 
       // Computed audio values + MIDI
-      const visibilityChance = mapLinear(_input.rectVisibilityChance, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max);
+      const visibilityChance = Math.min(1, 0.25 + (currentBar() * 0.05)) * mapLinear(_input.rectVisibilityChance + _input.rectVisibilityOutro, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max);
+      const visibilityChanceLeft = Math.min(1, 0.25 + (currentBar() * 0.05)) * mapLinear(_input.rectVisibilityLeft, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max);
+      const visibilityChanceRight = Math.min(1, 0.25 + (currentBar() * 0.05)) * mapLinear(_input.rectVisibilityRight, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max);
       const rotationIntensities = [
         mapLinear(_input.rectRotationIntensity1, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max),
         mapLinear(_input.rectRotationIntensity2, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max),
         mapLinear(_input.rectRotationIntensity3, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max),
         mapLinear(_input.rectRotationIntensity4, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max),
       ];
-      const visibilityTrigger = _input.visibilityTrigger;
-      const textVisibilityChance = 0.05 * _input.textVisibilityChance * _input.textVisibilityFactor;
+
+      // TODO: Activate this
+      // const rotationIntensities = [
+      //   mapLinear(_input.rectRotationIntensity, HARMONIES_RANGE.min, HARMONIES_RANGE.max, ROT_RANGE.min, ROT_RANGE.max),
+      // ];
+      const visibilityTrigger = _input.visibilityTrigger + _input.visibilityTriggerOutro;
+      const visibilityTriggerLeft = _input.visibilityTriggerLeft;
+      const visibilityTriggerRight = _input.visibilityTriggerRight;
+      const textVisibilityChance = _input.textVisibilityChance * _input.textVisibilityFactor * (currentBar() - 16) * 0.02; //_input.textVisibilityChance
       const maxDistance = Math.min(MAX_DISTANCE, currentBar() * DISTANCE_INCREMENT)
 
       // --- 2. GLOBAL & CAMERA SECTION ---
@@ -112,7 +130,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
 
       // Manually switch camera view
       if (_input.cameraTriggerDistance && !_camera._triggered) {
-        _state.targetDistance = random(10, maxDistance);
+        _state.targetDistance = _state.targetDistance == 10 ? maxDistance : 10;
         _camera._triggered = true;
       }
       else if (_input.cameraTriggerAngle && !_camera._triggered) {
@@ -152,21 +170,47 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
 
       // Randomize block visibility and add block coords
       if (visibilityTrigger) {
-        // Hide all elements
-        elements.grid.setVisibility(false);
-
-        // Hide all elements
+        // Add with lower chance the coords
         elements.grid.data.forEach((_, i) => {
           if (chance(visibilityChance) && !ended) {
             elements.grid?.setInstanceVisibility(i, true)
 
-            // Add with lower chance the coords
             if (chance(textVisibilityChance)) {
+              elements.grid?.setInstanceVisibility(i, false);
               if (!_state.coords.includes(i)) _state.coords.push(i)
             }
           }
         })
       }
+
+      if (visibilityTriggerLeft) {        
+        elements.grid.data.forEach((_, i) => {
+          if (i % 2 == 0) {
+            // Hide all elements
+            elements.grid?.setInstanceVisibility(i, false);
+            
+            // Visible Left
+            if (chance(visibilityChanceLeft) && !ended) {
+              elements.grid?.setInstanceVisibility(i, true)
+            }
+          }
+        })
+      }
+
+      if (visibilityTriggerRight) {        
+        elements.grid.data.forEach((_, i) => {
+          if (i % 2 != 0) {
+            // Hide all elements
+            elements.grid?.setInstanceVisibility(i, false);
+            
+            // Visible Right
+            if (chance(visibilityChanceRight) && !ended) {
+              elements.grid?.setInstanceVisibility(i, true)
+            }
+          }
+        })
+      }
+
     },
     dispose: () => {
       _state = {};
@@ -521,7 +565,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       };
 
       _camera = {
-        speedAngleX: 0.075,
+        speedAngleX: 0.035,
         speedZoom: 0.25,
       }
 
@@ -571,18 +615,18 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       }
 
       // Audio channels
-      const bass = smoothedAudio[ChannelNames.PB_CH_2_BASS]!;
       const harmonies = smoothedAudio[ChannelNames.PB_CH_3_HARMONIES]!;
-      const texture = smoothedAudio[ChannelNames.PB_CH_4_TEXTURE]!;
-      const keys = smoothedAudio[ChannelNames.KEYS_CLEM]!;
+      // const texture = smoothedAudio[ChannelNames.PB_CH_4_TEXTURE]!;
+      const keys = smoothedAudio[ChannelNames.KEYS]!;
+      const keysClem = smoothedAudio[ChannelNames.KEYS_CLEM]!;
 
       _input = {
         rectRotation1: harmonies.loudness,
-        rectRotation2: bass.loudness,
-        cameraRotationStep: texture.loudness,
-        cameraRotationFactor: keys.loudness || keys.centroid,
+        rectRotation2: keys.pitch,
+        cameraRotationStep: harmonies.loudness,
+        cameraRotationFactor: keys.loudness,
         cameraSpeedFactor: knob1,
-        scanChance1: keys.loudness || keys.centroid,
+        scanChance1: keysClem.loudness || keysClem.centroid,
         scanChance2: knob2,
         scanTriggerFactor: harmonies.onOff,
         scanCountFactor: harmonies.pitch || knob3,
@@ -709,38 +753,42 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
 
       // Audio channels
       const drums = smoothedAudio[ChannelNames.PB_CH_1_DRUMS]!;
-      const drums2 = smoothedAudio[ChannelNames.PB_CH_2_BASS]!;
+      const bass = smoothedAudio[ChannelNames.PB_CH_2_BASS]!;
       const harmonies = smoothedAudio[ChannelNames.PB_CH_3_HARMONIES]!;
       const bassDrum = smoothedAudio[ChannelNames.BD]!;
-      const bass = smoothedAudio[ChannelNames.BASS]!;
-      const keys = smoothedAudio[ChannelNames.KEYS_CLEM]!;
+      const snare = smoothedAudio[ChannelNames.SN]!;
+      const keys = smoothedAudio[ChannelNames.KEYS]!;
+      const keysClem = smoothedAudio[ChannelNames.KEYS_CLEM]!;
 
       _input = {
-        speedFactor1: keys.loudness || knob1,
-        speedFactor2: harmonies.loudness || knob2,
-        rotationFactor: bassDrum.onOff,
+        speedFactor1: keysClem.loudness || knob1,
+        speedFactor2: harmonies.loudness,
+        rotationFactor: snare.onOff,
+        rotationFactor2: drums.onOff,
         pulseFactor: bassDrum.onOff,
-        narrowFactor: bass.loudness || knob6,
-        bendIntensityX: harmonies.loudness || knob1,
-        bendFrequencyX: harmonies.pitch || knob2,
-        bendIntensityY: keys.loudness || knob3,
-        bendFrequencyY: keys.pitch || knob4,
-        pulseFrequency1: drums2.pitch || knob5,
-        pulseFrequency2: drums.loudness || knob6,
-        cameraSpeedX: drums.loudness,
+        pulseFactor2: drums.onOff,
+        narrowFactor: harmonies.loudness,
+        bendIntensityX: bass.loudness,
+        bendFrequencyX: bass.pitch,
+        bendIntensityY: keys.loudness,
+        bendFrequencyY: keys.pitch,
+        pulseFrequency1: bass.pitch,
+        pulseFrequency2: drums.loudness,
+        cameraSpeed1: drums.loudness,
+        cameraSpeed2: drums.pitch,
       }
 
       // Constants
       const BASE_FREQ = time * 0.001;
       const RECT_DEFORMATION = { min: 0.25, max: 2.5 };
       const STRUCTURE_DISTORTION = 150;
-      const STRUCTURE_ROTATION_STEP = Math.PI * 0.025;
+      const STRUCTURE_ROTATION_STEP = Math.PI * 0.035;
       const RECT_PULSE_FACTOR = 5;
       const RECT_PULSE_RANGE = { min: 0.5, max: 2.5 };
 
       // Computed audio values + MIDI
-      const structureNarrowFactor = mapLinear(_input.narrowFactor, 0, 1, 0.5, 1.5);
-      const structureBendIntensityX = Math.sin(BASE_FREQ) * mapLinear(_input.bendIntensityX + 0.5, 0, 1, -STRUCTURE_DISTORTION, STRUCTURE_DISTORTION) * 0.32;
+      const structureNarrowFactor = mapLinear(_input.narrowFactor, 0, 1, 0.5, 2);
+      const structureBendIntensityX = Math.sin(BASE_FREQ) * mapLinear(_input.bendIntensityX + 0.5, 0, 1, -STRUCTURE_DISTORTION, STRUCTURE_DISTORTION) * 0.45;
       const structureBendIntensityY = Math.sin(BASE_FREQ + Math.PI * 0.5) * mapLinear(_input.bendIntensityY + 0.5, 0, 1, -STRUCTURE_DISTORTION, STRUCTURE_DISTORTION) * 0.05;
       const structureBendFrequencyX = Math.PI * _input.bendFrequencyX;
       const structureBendFrequencyY = Math.PI * _input.bendFrequencyY * 5;
@@ -758,16 +806,16 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       _state.pulseFrequency2 = lerp(_state.pulseFrequency2, rectSecondaryDeformationSpeed, 0.003);
 
       // Constant pulsing structure rotation
-      _state.structureAngle += _input.rotationFactor * STRUCTURE_ROTATION_STEP;
+      _state.structureAngle += (_input.rotationFactor + _input.rotationFactor2 * 0.25) * STRUCTURE_ROTATION_STEP;
       const structureRotationZ = elements.structure.container.rotation.z;
 
       // Constant pulsing rect scale
-      _state.rectPulse = lerp(_state.rectPulse, _input.pulseFactor, 0.1);
+      _state.rectPulse = lerp(_state.rectPulse, _input.pulseFactor + _input.pulseFactor2 * 0.25, 0.1);
       const pulseFactor = RECT_PULSE_RANGE.min + Math.min(RECT_PULSE_RANGE.max, _state.rectPulse * RECT_PULSE_FACTOR);
 
       // --- 2. GLOBAL & CAMERA SECTION ---
       const { azimuth, polar } = engine.getCameraAngles();
-      const cameraAngleX = azimuth + Math.cos(BASE_FREQ + _input.cameraSpeedX * Math.PI * 0.33) * (_camera.speedAngleX || 0);
+      const cameraAngleX = azimuth + Math.cos(BASE_FREQ + (_input.cameraSpeed1 + _input.cameraSpeed2) * Math.PI * 0.33) * (_camera.speedAngleX || 0);
 
       engine.cameraRotate(cameraAngleX, polar);
 
@@ -1187,6 +1235,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
     init: (engine) => {
       _state = {
         rotationProgress: 0,
+        rotationX: 0,
         targetCells: { x: [], z: [] },
         targetProgress: 0,
       }
@@ -1214,19 +1263,17 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       const drums = smoothedAudio[ChannelNames.PB_CH_1_DRUMS]!;
       const harmonies = smoothedAudio[ChannelNames.PB_CH_3_HARMONIES]!;
       const texture = smoothedAudio[ChannelNames.PB_CH_4_TEXTURE]!;
-      const keys = smoothedAudio[ChannelNames.KEYS_CLEM]!;
-      const bassDrum = smoothedAudio[ChannelNames.BD]!;
-      const snare = smoothedAudio[ChannelNames.SN]!;
-      const bass = smoothedAudio[ChannelNames.BASS]!;
+      const keysClem = smoothedAudio[ChannelNames.KEYS_CLEM]!;
 
       _input = {
-        gridDistortion1: knob3 || harmonies.loudness,
-        gridDistortion2: knob4 || keys.loudness,
-        gridDistortionCenter: knob1 || texture.pitch,
-        gridDistortionDepth: knob2 || bass.pitch,
-        triggerCountFactor: knob5,
-        scaleTrigger: bassDrum.onOff,
-        cameraRotationFactor: texture.loudness,
+        gridDistortion1: harmonies.loudness,
+        gridDistortion2: keysClem.loudness,
+        gridDistortionCenter: texture.pitch,
+        gridDistortionDepth: harmonies.pitch,
+        triggerCountFactor: knob1,
+        scaleTrigger: drums.onOff,
+        baseRectScale: knob2 || keysClem.loudness,
+        cameraRotationFactor: harmonies.loudness,
         cameraTriggerAngle: pad1,
       }
 
@@ -1247,6 +1294,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       const depthDistortionIntensity = _input.gridDistortionDepth * DISTORTION_AMPLITUDE * -3;
       const depthDistortionFrequency = Math.PI / 16;
       const scaleTrigger = _input.scaleTrigger;
+      const reducedScale = 0.75 + _input.baseRectScale;
       const scaleStep = ended ? 1 / 320 : 1 / 80;
       const isIntro = currentBar() < INTRO_BARS;
       
@@ -1254,7 +1302,10 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
       const { azimuth, polar } = engine.getCameraAngles();
       const rotationDuration = INTRO_BARS * (beatDuration() / 1000) * 4; // duration in seconds
       const rotationIncrement = 1 / (rotationDuration * 60);
-      const cameraAngleX = azimuth + Easing.SINE_IN(_input.cameraRotationFactor) * 0.75;
+
+      if (_state.rotationX > 0) _state.rotationX -= 0.002;
+      else if (_input.cameraRotationFactor > 0.01) _state.rotationX = 1;
+      const cameraAngleX = azimuth + Easing.POWER2_IN_OUT(_state.rotationX) * 0.5;
 
       engine.cameraRotate(cameraAngleX, polar);
       
@@ -1287,10 +1338,10 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
         _state.targetCells = {};
 
         // Calculate random row (x) or depth row (x) of cells
-        const startX = random(START_POSITIONS_X);
+        const startX = randomInt(0, 15);
         const startZ = randomInt(0, 15);
         const axis = random(['x', 'z']) 
-        const rectCount = randomInt(2 + _input.triggerCountFactor * 2, 8 + _input.triggerCountFactor * 8);
+        const rectCount = randomInt(2, 8 + Math.round(_input.triggerCountFactor * 8));
 
         _state.targetCells = { 
           x: axis == 'x' ? Array(rectCount).fill(null).map((_, i) => startX + (startX < 7 ? -i : i)) : [ startX ],
@@ -1314,7 +1365,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
           + Math.sin(depthDistortionFrequency + rect.grid.z * depthDistortionFrequency) * depthDistortionIntensity;
 
         // Reduce scale
-        const targetScale = ended ? 0.1 : 1;
+        const targetScale = ended ? 0.1 : reducedScale;
 
         if (rect.scale.y > targetScale) {
           rect.scale.y = lerp(rect.scale.y, targetScale, Easing.CIRC_IN(_state.targetProgress));
@@ -1323,7 +1374,7 @@ export const sceneScripts: Partial<Record<Scenes, Scene3DScript>> = {
           rect.scale.x = lerp(rect.scale.x, targetScale, Easing.CIRC_IN(_state.targetProgress));
         }
 
-        if (bassDrum.onOff) {
+        if (drums.onOff) {
           if (_state.targetCells.x.includes(rect.grid?.x) && _state.targetCells.z.includes(rect.grid?.z)) {
             rect.scale.y = SCALE_FACTOR;
             rect.scale.x = SCALE_FACTOR;
